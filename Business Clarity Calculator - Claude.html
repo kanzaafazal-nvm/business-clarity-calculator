@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$100K Business Clarity Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .question-section {
+            display: none;
+        }
+
+        .question-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            color: #667eea;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .question-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 18px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f9fafb;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Results Page Styles */
+        .results-page {
+            display: none;
+        }
+
+        .results-page.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .score-hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .score-number {
+            font-size: 5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+
+        .score-category {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            margin-top: 15px;
+        }
+
+        .loss-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            text-align: center;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .loss-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .loss-amount {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .loss-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .loss-item {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .loss-item-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .loss-item-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .section-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .section-score-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+        }
+
+        .section-score-name {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .section-score-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .section-score-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .priority-card {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            background: #2d3436;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .priority-card h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: #2d3436;
+        }
+
+        .priority-card p {
+            font-size: 1.1rem;
+            color: #2d3436;
+            line-height: 1.8;
+        }
+
+        .action-plan {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .action-plan h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+        }
+
+        .action-item {
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .action-item h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+
+        .action-item p {
+            color: #666;
+        }
+
+        .cta-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .cta-card h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+        }
+
+        .cta-card p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .score-number {
+                font-size: 3.5rem;
+            }
+
+            .loss-amount {
+                font-size: 2.5rem;
+            }
+
+            .loss-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .section-scores {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>The $100K Business Clarity Calculator</h1>
+            <p>Discover what your missing website & strategy is actually costing you</p>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section">
+            <div class="card">
+                <div class="progress-text">Question <span id="current-q">1</span> of 24</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+
+                <!-- Questions will be dynamically inserted here -->
+                <div id="questions-container"></div>
+
+                <div class="button-group">
+                    <button class="btn-secondary" id="prev-btn" style="display: none;">← Previous</button>
+                    <button class="btn-primary" id="next-btn">Next →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" class="results-page">
+            <div class="score-hero">
+                <div class="score-label">Your Business Clarity Score</div>
+                <div class="score-number" id="total-score">0</div>
+                <div style="font-size: 1.2rem; margin-bottom: 10px;">out of 100</div>
+                <div class="score-category" id="score-category"></div>
+            </div>
+
+            <div class="loss-card">
+                <h2>What This Is Costing You</h2>
+                <div class="loss-amount" id="annual-loss">$0</div>
+                <div style="opacity: 0.9; margin-bottom: 20px;">in potential annual revenue</div>
+                <div class="loss-breakdown">
+                    <div class="loss-item">
+                        <div class="loss-item-label">Monthly Loss</div>
+                        <div class="loss-item-value" id="monthly-loss">$0</div>
+                    </div>
+                    <div class="loss-item">
+                        <div class="loss-item-label">Weekly Loss</div>
+                        <div class="loss-item-value" id="weekly-loss">$0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin-bottom: 25px; font-size: 1.8rem;">Your Score Breakdown</h2>
+                <div class="section-scores" id="section-scores"></div>
+            </div>
+
+            <div class="priority-card">
+                <div class="priority-badge">YOUR #1 PRIORITY</div>
+                <h2 id="priority-title">Fix Your Website First</h2>
+                <p id="priority-message"></p>
+            </div>
+
+            <div class="action-plan">
+                <h2>Your 90-Day Action Plan</h2>
+                <div id="action-items"></div>
+            </div>
+
+            <div class="cta-card">
+                <h2 id="cta-title">Ready to Fix This?</h2>
+                <p id="cta-message"></p>
+                <a href="#" class="cta-button" id="cta-button">Get Started →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Questions Data
+        const questions = [
+            // Section 1: Business Foundation
+            {
+                section: "Section 1: Business Foundation",
+                question: "What's your main offer?",
+                subtitle: "Select one:",
+                type: "radio",
+                options: [
+                    { text: "Service-based (coaching, consulting, done-for-you)", value: 5 },
+                    { text: "Product-based (physical or digital products)", value: 5 },
+                    { text: "Hybrid (services + products)", value: 5 },
+                    { text: "Still figuring it out", value: 0 }
+                ]
+            },
+            {
+                section: "Section 1: Business Foundation",
+                question: "What's your average project/product value?",
+                subtitle: "Select the range that best fits:",
+                type: "radio",
+                storeAs: "avgProjectValue",
+                options: [
+                    { text: "Under $500", value: 5, dataValue: 500 },
+                    { text: "$500 - $2,000", value: 5, dataValue: 1250 },
+                    { text: "$2,000 - $5,000", value: 5, dataValue: 3500 },
+                    { text: "$5,000 - $10,000", value: 5, dataValue: 7500 },
+                    { text: "$10,000+", value: 5, dataValue: 15000 }
+                ]
+            },
+            {
+                section: "Section 1: Business Foundation",
+                question: "How many clients/customers do you currently serve monthly?",
+                subtitle: "Enter a number:",
+                type: "number",
+                storeAs: "monthlyClients",
+                calculateScore: (val) => {
+                    if (val === 0) return 0;
+                    if (val >= 1 && val <= 3) return 2;
+                    if (val >= 4 && val <= 8) return 4;
+                    return 5;
+                }
+            },
+            {
+                section: "Section 1: Business Foundation",
+                question: "What's your revenue goal for the next 12 months?",
+                subtitle: "Select one:",
+                type: "radio",
+                options: [
+                    { text: "$50K - $100K", value: 5 },
+                    { text: "$100K - $250K", value: 5 },
+                    { text: "$250K - $500K", value: 5 },
+                    { text: "$500K+", value: 5 },
+                    { text: "Not sure yet", value: 0 }
+                ]
+            },
+            {
+                section: "Section 1: Business Foundation",
+                question: "How do most clients currently find you?",
+                subtitle: "Select your primary source:",
+                type: "radio",
+                options: [
+                    { text: "Referrals/Word of mouth", value: 3 },
+                    { text: "Social media (organic)", value: 4 },
+                    { text: "Google search/SEO", value: 5 },
+                    { text: "Paid advertising", value: 4 },
+                    { text: "I'm not sure/Not getting clients consistently", value: 0 }
+                ]
+            },
+
+            // Section 2: Brand Voice & Messaging
+            {
+                section: "Section 2: Brand Voice & Messaging",
+                question: "Do you have a clear one-liner that explains what you do?",
+                subtitle: "Example: 'I help creative founders build websites that convert visitors into paying clients'",
+                type: "radio",
+                options: [
+                    { text: "Yes, and I use it consistently", value: 5 },
+                    { text: "Yes, but I'm not confident about it", value: 3 },
+                    { text: "I have something, but it's not clear", value: 1 },
+                    { text: "No, I struggle to explain what I do concisely", value: 0 }
+                ]
+            },
+            {
+                section: "Section 2: Brand Voice & Messaging",
+                question: "If someone lands on your homepage, can they understand what you offer in 5 seconds?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, absolutely – it's crystal clear", value: 5 },
+                    { text: "Probably, but it might take a moment", value: 2 },
+                    { text: "No, it's confusing or vague", value: 0 },
+                    { text: "I don't have a website or clear online presence yet", value: 0 }
+                ]
+            },
+            {
+                section: "Section 2: Brand Voice & Messaging",
+                question: "Do you have documented brand voice guidelines?",
+                subtitle: "Think: tone, personality, words you use/avoid, how you want to sound",
+                type: "radio",
+                options: [
+                    { text: "Yes, I have clear guidelines I follow", value: 5 },
+                    { text: "I'm consistent, but it's not documented", value: 3 },
+                    { text: "I wing it every time", value: 1 },
+                    { text: "What's a brand voice?", value: 0 }
+                ]
+            },
+            {
+                section: "Section 2: Brand Voice & Messaging",
+                question: "Rate your confidence in your overall messaging",
+                subtitle: "How confident are you that your messaging resonates with your ideal clients?",
+                type: "radio",
+                options: [
+                    { text: "5 - Very confident, I know it works", value: 5 },
+                    { text: "4 - Pretty confident", value: 4 },
+                    { text: "3 - Somewhat confident", value: 3 },
+                    { text: "2 - Not very confident", value: 2 },
+                    { text: "1 - Not confident at all", value: 0 }
+                ]
+            },
+
+            // Section 3: Visual Brand Assets
+            {
+                section: "Section 3: Visual Brand Assets",
+                question: "Do you have a cohesive visual identity?",
+                subtitle: "Think: logo, colors, fonts, style",
+                type: "radio",
+                options: [
+                    { text: "Yes, professionally designed and consistent", value: 5 },
+                    { text: "Yes, I DIY'd it and I'm happy with it", value: 4 },
+                    { text: "Sort of – I have bits and pieces", value: 2 },
+                    { text: "No, I'm using random templates/stock assets", value: 1 },
+                    { text: "I have nothing established", value: 0 }
+                ]
+            },
+            {
+                section: "Section 3: Visual Brand Assets",
+                question: "Are your visuals consistent across all platforms?",
+                subtitle: "Website, social media, email, proposals, etc.",
+                type: "radio",
+                options: [
+                    { text: "Yes, everything matches perfectly", value: 5 },
+                    { text: "Mostly – a few inconsistencies here and there", value: 3 },
+                    { text: "No, things look different everywhere", value: 0 },
+                    { text: "I don't have presence across multiple platforms yet", value: 1 }
+                ]
+            },
+            {
+                section: "Section 3: Visual Brand Assets",
+                question: "Do you have professional photography or custom imagery?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, I have professional branded photos/graphics", value: 5 },
+                    { text: "I use high-quality stock photos that fit my brand", value: 3 },
+                    { text: "I use whatever free images I can find", value: 1 },
+                    { text: "I don't have any imagery strategy", value: 0 }
+                ]
+            },
+            {
+                section: "Section 3: Visual Brand Assets",
+                question: "Brand recognition test: When someone sees your content (without your name), do they immediately know it's you?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, my brand is instantly recognizable", value: 5 },
+                    { text: "Sometimes, if it has my logo", value: 3 },
+                    { text: "Probably not", value: 1 },
+                    { text: "Definitely not", value: 0 }
+                ]
+            },
+
+            // Section 4: Website Reality Check
+            {
+                section: "Section 4: Website Reality Check",
+                question: "Do you currently have a website?",
+                subtitle: null,
+                type: "radio",
+                storeAs: "hasWebsite",
+                options: [
+                    { text: "Yes, custom-built professional site", value: 5, dataValue: true },
+                    { text: "Yes, I used a template (Squarespace, Wix, Showit, etc.)", value: 3, dataValue: true },
+                    { text: "Yes, but it's outdated/broken", value: 1, dataValue: true },
+                    { text: "No, I don't have a website", value: 0, dataValue: false },
+                    { text: "I have a single landing page only", value: 2, dataValue: true }
+                ]
+            },
+            {
+                section: "Section 4: Website Reality Check",
+                question: "Does your website convert visitors into leads or sales?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, consistently – I track conversions and they're strong", value: 5 },
+                    { text: "Sometimes – I get inquiries but not regularly", value: 2 },
+                    { text: "Rarely – people visit but don't reach out", value: 0 },
+                    { text: "I have no idea – I don't track this", value: 0 },
+                    { text: "N/A – No website", value: 0 }
+                ]
+            },
+            {
+                section: "Section 4: Website Reality Check",
+                question: "Does your site load fast and work well on mobile?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, it's fast and mobile-optimized", value: 3 },
+                    { text: "I think so, but haven't tested", value: 1 },
+                    { text: "No, it's slow or doesn't work well on mobile", value: 0 },
+                    { text: "I don't know", value: 0 },
+                    { text: "N/A – No website", value: 0 }
+                ]
+            },
+            {
+                section: "Section 4: Website Reality Check",
+                question: "Do you have clear calls-to-action (CTAs) on every page?",
+                subtitle: "'Book a call,' 'Shop now,' 'Download the guide,' etc.",
+                type: "radio",
+                options: [
+                    { text: "Yes, every page has a clear next step", value: 4 },
+                    { text: "Some pages do, but not all", value: 2 },
+                    { text: "No, I don't have clear CTAs", value: 0 },
+                    { text: "N/A – No website", value: 0 }
+                ]
+            },
+            {
+                section: "Section 4: Website Reality Check",
+                question: "How easy is it for someone to contact you or make a purchase?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Very easy – 1-2 clicks maximum", value: 3 },
+                    { text: "Okay – it takes a few clicks", value: 2 },
+                    { text: "Confusing – contact info is hard to find", value: 0 },
+                    { text: "Very difficult or unclear", value: 0 },
+                    { text: "N/A – No website", value: 0 }
+                ]
+            },
+            {
+                section: "Section 4: Website Reality Check",
+                question: "When did you last update your website?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Within the last 6 months", value: 5 },
+                    { text: "6-12 months ago", value: 3 },
+                    { text: "1-2 years ago", value: 1 },
+                    { text: "Over 2 years ago (or never)", value: 0 },
+                    { text: "N/A – No website", value: 0 }
+                ]
+            },
+
+            // Section 5: Beyond The Website
+            {
+                section: "Section 5: Beyond The Website",
+                question: "Do you have email marketing set up?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, I actively email my list regularly", value: 5 },
+                    { text: "Yes, but I rarely send emails", value: 2 },
+                    { text: "I have a list but no email system", value: 1 },
+                    { text: "No email marketing at all", value: 0 }
+                ]
+            },
+            {
+                section: "Section 5: Beyond The Website",
+                question: "Do you have automated follow-up sequences?",
+                subtitle: "Welcome series, post-purchase emails, abandoned cart, nurture sequences",
+                type: "radio",
+                options: [
+                    { text: "Yes, I have multiple automated sequences", value: 5 },
+                    { text: "I have one basic automation", value: 2 },
+                    { text: "No, everything is manual", value: 0 },
+                    { text: "What's an automated sequence?", value: 0 }
+                ]
+            },
+            {
+                section: "Section 5: Beyond The Website",
+                question: "Do you track where your traffic and leads come from?",
+                subtitle: null,
+                type: "radio",
+                options: [
+                    { text: "Yes, I use analytics and know my exact sources", value: 5 },
+                    { text: "Sort of – I have analytics but don't check regularly", value: 2 },
+                    { text: "No, I don't track this", value: 0 },
+                    { text: "I don't know how to track this", value: 0 }
+                ]
+            },
+            {
+                section: "Section 5: Beyond The Website",
+                question: "Do you have a documented customer journey?",
+                subtitle: "The path someone takes from discovering you to becoming a paying client",
+                type: "radio",
+                options: [
+                    { text: "Yes, it's mapped out step-by-step", value: 5 },
+                    { text: "I have a general idea but it's not documented", value: 2 },
+                    { text: "No, people just... find me somehow", value: 0 },
+                    { text: "What's a customer journey?", value: 0 }
+                ]
+            },
+            {
+                section: "Section 5: Beyond The Website",
+                question: "What's your biggest bottleneck right now?",
+                subtitle: "Choose ONE that's most urgent:",
+                type: "radio",
+                storeAs: "bottleneck",
+                options: [
+                    { text: "Getting traffic (not enough people finding me)", value: 0, dataValue: "traffic" },
+                    { text: "Converting leads (people reach out but don't buy)", value: 0, dataValue: "conversion" },
+                    { text: "Fulfillment (too busy with current clients to grow)", value: 0, dataValue: "fulfillment" },
+                    { text: "Clarity (unsure what to focus on first)", value: 0, dataValue: "clarity" },
+                    { text: "Everything feels like a bott
